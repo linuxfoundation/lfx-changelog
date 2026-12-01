@@ -7334,9 +7334,9 @@ __metadata:
   linkType: hard
 
 "fast-copy@npm:^4.0.0":
-  version: 4.0.2
-  resolution: "fast-copy@npm:4.0.2"
-  checksum: 10c0/f8e51483ce1761e3ba21a07cbd2149afd99a62230aa8025acc6ce4c818000a52c94ebb80960d63953ff01677b7886841f250395e462ad9a54bef39cce1834343
+  version: 4.3.4
+  resolution: "fast-copy@npm:4.3.4"
+  checksum: 10c0/5d706ac9058a5337df1b88b8548b6f20cd43890a0b92786871b52fde6b8ea8cf1cdbb5c0537d5da7fa3685519dbcdc203e6ea7a1a950d9d3f912f7d9b8147c25
   languageName: node
   linkType: hard
 
