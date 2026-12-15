@@ -21,14 +21,14 @@ The LFX Changelog uses [OpenSearch](https://opensearch.org/) for full-text searc
 
 How the client authenticates depends on where OpenSearch runs:
 
-- **Deployed environments (Amazon OpenSearch Service):** the `lfx-v2` domains use fine-grained access control, which requires signed requests. Set `OPENSEARCH_AWS_SIGV4=true` to sign them with AWS SigV4 (service `es`). Credentials come from the AWS SDK default chain, which picks up the pod's IRSA role in EKS, and that role is mapped to the `changelog` OpenSearch role.
+- **Deployed environments (Amazon OpenSearch Service):** the `lfx-v2` domains use fine-grained access control, which requires signed requests. Set `OPENSEARCH_AWS_SIGV4=true` to sign them with AWS SigV4 (service `es`). Credentials come from the AWS SDK default chain, which picks up the pod's IRSA role in EKS, and that role is mapped to the `changelog` OpenSearch role. The OpenSearch role permissions and role mappings are defined in [`opensearch-security.tf`](https://github.com/linuxfoundation/lfx-v2-opentofu/blob/8e10671c922de7f38b14dd7674b426eff51aafdf/opensearch-security.tf) and [`opensearch-service-role-definitions.yaml`](https://github.com/linuxfoundation/lfx-v2-opentofu/blob/8e10671c922de7f38b14dd7674b426eff51aafdf/opensearch-service-role-definitions.yaml#L59-L66) in lfx-v2-opentofu (LF-internal repository).
 - **Local development (Docker Compose or another OpenSearch without security):** leave `OPENSEARCH_AWS_SIGV4` unset. Requests are sent without credentials.
-- **Local app against the dev domain** (through `kubectl port-forward deployment/opensearch-proxy 9200:9200` in the `lfx` namespace, with `OPENSEARCH_URL=http://localhost:9200`): set `OPENSEARCH_AWS_SIGV4=true` and an `AWS_PROFILE` for the dev account, so requests are signed with your SSO role. Most SSO roles are mapped to read-only OpenSearch roles, so the app's index setup and indexing get `403` responses; search works.
+- **Local app against the dev domain** (through `kubectl port-forward deployment/opensearch-proxy 9200:9200` in the `lfx` namespace, with `OPENSEARCH_URL=http://localhost:9200`): set `OPENSEARCH_AWS_SIGV4=true` and an `AWS_PROFILE` for the dev account, so requests are signed with your SSO role. Most SSO roles are mapped to read-only OpenSearch roles (same files), so the app's index setup and indexing get `403` responses; search works.
 
-| Variable                | Default                            | Description                                                                                  |
-| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| `OPENSEARCH_AWS_SIGV4`  | `false`                            | `true` to sign requests; any value other than `true`/`false`, including blank, fails startup |
-| `OPENSEARCH_AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | Region to sign for; signing fails startup without one                                        |
+| Variable                | Default                            | Description                                                                                                                                       |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENSEARCH_AWS_SIGV4`  | `false`                            | `true` to sign requests. `true` or `false`, case-insensitive with surrounding whitespace ignored; any other value, including blank, fails startup |
+| `OPENSEARCH_AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | Region to sign for; signing fails startup without one                                                                                             |
 
 ## Public Search Endpoint
 
@@ -287,7 +287,7 @@ See [AI Chat](ai-chat.md) for details on the chat architecture.
 
 If `OPENSEARCH_URL` is not set or OpenSearch is unreachable:
 
-- The app starts normally without search
+- The app starts normally without search (signing settings are not checked without `OPENSEARCH_URL`)
 - `GET /public/api/search` returns `503 Service Unavailable`
 - All other endpoints (CRUD, public feed, admin) function normally
 - When OpenSearch becomes available, search automatically resumes

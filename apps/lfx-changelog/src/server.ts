@@ -35,7 +35,10 @@ setupLogger(app); // Pino HTTP request logging
 setupAuth(app); // Auth0 OIDC + login/logout routes
 setupRoutes(app); // Health, docs, webhooks, public API, MCP, protected API
 // Fail at startup on an invalid OPENSEARCH_AWS_SIGV4 or a missing signing region.
-readOpenSearchSigningConfig();
+// Without OPENSEARCH_URL the app runs without search and never signs.
+if (process.env['OPENSEARCH_URL']) {
+  readOpenSearchSigningConfig();
+}
 const searchService = new SearchService();
 Promise.all([searchService.ensureIndex(), searchService.ensureBlogsIndex()]).catch((err) =>
   serverLogger.warn({ err }, 'OpenSearch index setup failed — search will be unavailable')

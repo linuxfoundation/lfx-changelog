@@ -17,8 +17,9 @@ export interface OpenSearchSigningConfig {
 }
 
 /**
- * Reads OPENSEARCH_AWS_SIGV4 and OPENSEARCH_AWS_REGION. Signing is off only when
- * the flag is absent or "false"; any other value, including a blank one, throws,
+ * Reads OPENSEARCH_AWS_SIGV4 and OPENSEARCH_AWS_REGION. The flag is case-insensitive
+ * and trimmed. Signing is off only when the flag is absent or "false"; any value
+ * other than "true", including a blank one, throws,
  * as does a missing region when signing is on, so a misconfigured deploy fails
  * at startup instead of sending unsigned requests.
  */
@@ -29,7 +30,8 @@ export function readOpenSearchSigningConfig(env: NodeJS.ProcessEnv = process.env
   }
 
   const enabled = raw === 'true';
-  const region = env['OPENSEARCH_AWS_REGION'] || env['AWS_REGION'] || env['AWS_DEFAULT_REGION'] || '';
+  // A blank or whitespace-only value falls through to the next variable.
+  const region = [env['OPENSEARCH_AWS_REGION'], env['AWS_REGION'], env['AWS_DEFAULT_REGION']].map((v) => v?.trim()).find(Boolean) ?? '';
   if (enabled && !region) {
     throw new Error('An AWS region is required for OpenSearch signing: set OPENSEARCH_AWS_REGION or AWS_REGION');
   }
