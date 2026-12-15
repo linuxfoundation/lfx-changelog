@@ -4,6 +4,7 @@
 import { BLOGS_INDEX, BULK_BATCH_SIZE, CHANGELOGS_INDEX } from '@lfx-changelog/shared';
 import { Client } from '@opensearch-project/opensearch';
 
+import { createOpenSearchSigner, readOpenSearchSigningConfig } from '../helpers/opensearch-signing.helper';
 import { serverLogger } from '../server-logger';
 import { getPrismaClient } from './prisma.service';
 
@@ -129,7 +130,8 @@ export class SearchService {
     }
 
     if (!osClient) {
-      osClient = new Client({ node: url });
+      const signing = readOpenSearchSigningConfig();
+      osClient = new Client({ node: url, ...(signing.enabled ? createOpenSearchSigner(signing.region) : {}) });
       const safeUrl = (() => {
         try {
           const parsed = new URL(url);
@@ -138,7 +140,7 @@ export class SearchService {
           return '[invalid URL]';
         }
       })();
-      serverLogger.info({ node: safeUrl }, 'OpenSearch client initialized');
+      serverLogger.info({ node: safeUrl, awsSigV4: signing.enabled }, 'OpenSearch client initialized');
     }
     return osClient;
   }

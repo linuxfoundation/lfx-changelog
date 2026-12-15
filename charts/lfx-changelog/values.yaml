@@ -191,6 +191,11 @@ environment:
   # OpenSearch configuration
   OPENSEARCH_URL:
     value:
+  # Set OPENSEARCH_AWS_SIGV4 to "true" to sign requests with the pod's IRSA role
+  # (Amazon OpenSearch Service with fine-grained access control). Default false.
+  # OPENSEARCH_AWS_REGION overrides AWS_REGION for signing.
+  # OPENSEARCH_AWS_SIGV4:
+  #   value: "true"
 
   # Slack OAuth (token rotation enabled)
   SLACK_CLIENT_ID:
