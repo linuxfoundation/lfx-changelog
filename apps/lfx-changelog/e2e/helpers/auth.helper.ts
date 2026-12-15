@@ -14,8 +14,9 @@ export async function loginViaAuth0(page: Page, email: string, password: string,
   await page.getByPlaceholder('Username or Email').fill(email);
   await page.getByPlaceholder('Password').fill(password);
 
-  // Submit (button enables after fields are filled)
-  await page.getByRole('button', { name: 'SIGN IN' }).click();
+  // Submit (button enables after fields are filled). exact: the page also has
+  // a "Sign in with GitLab" button, which a substring match would include.
+  await page.getByRole('button', { name: 'SIGN IN', exact: true }).click();
 
   // Wait for redirect back to localhost (not Auth0)
   await page.waitForURL((url) => url.hostname === 'localhost', { timeout: 30_000 });
