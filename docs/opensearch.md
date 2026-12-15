@@ -17,6 +17,17 @@ The LFX Changelog uses [OpenSearch](https://opensearch.org/) for full-text searc
 | **Facets**            | Aggregated counts for filtering (product facets for changelogs, type for blogs) |
 | **Graceful fallback** | App continues without search if OpenSearch is unavailable                       |
 
+## Authentication
+
+By default the client sends unauthenticated requests to `OPENSEARCH_URL`, which suits local development and in-cluster OpenSearch.
+
+On Amazon OpenSearch Service with fine-grained access control, set `OPENSEARCH_AWS_SIGV4=true` to sign requests with AWS SigV4 (service `es`). Credentials come from the AWS SDK default chain, which picks up the pod's IRSA role in EKS.
+
+| Variable                | Default                            | Description                                                                |
+| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------- |
+| `OPENSEARCH_AWS_SIGV4`  | `false`                            | `true` to sign requests; any value other than `true`/`false` fails startup |
+| `OPENSEARCH_AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | Region to sign for; signing fails startup without one                      |
+
 ## Public Search Endpoint
 
 ### `GET /public/api/search`
