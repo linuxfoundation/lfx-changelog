@@ -19,14 +19,16 @@ The LFX Changelog uses [OpenSearch](https://opensearch.org/) for full-text searc
 
 ## Authentication
 
-By default the client sends unauthenticated requests to `OPENSEARCH_URL`, which suits local development and in-cluster OpenSearch.
+How the client authenticates depends on where OpenSearch runs:
 
-On Amazon OpenSearch Service with fine-grained access control, set `OPENSEARCH_AWS_SIGV4=true` to sign requests with AWS SigV4 (service `es`). Credentials come from the AWS SDK default chain, which picks up the pod's IRSA role in EKS.
+- **Deployed environments (Amazon OpenSearch Service):** the `lfx-v2` domains use fine-grained access control, which requires signed requests. Set `OPENSEARCH_AWS_SIGV4=true` to sign them with AWS SigV4 (service `es`). Credentials come from the AWS SDK default chain, which picks up the pod's IRSA role in EKS, and that role is mapped to the `changelog` OpenSearch role.
+- **Local development (Docker Compose or another OpenSearch without security):** leave `OPENSEARCH_AWS_SIGV4` unset. Requests are sent without credentials.
+- **Local app against the dev domain** (through `kubectl port-forward deployment/opensearch-proxy 9200:9200` in the `lfx` namespace, with `OPENSEARCH_URL=http://localhost:9200`): set `OPENSEARCH_AWS_SIGV4=true` and an `AWS_PROFILE` for the dev account, so requests are signed with your SSO role. Most SSO roles are mapped to read-only OpenSearch roles, so the app's index setup and indexing get `403` responses; search works.
 
-| Variable                | Default                            | Description                                                                |
-| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------- |
-| `OPENSEARCH_AWS_SIGV4`  | `false`                            | `true` to sign requests; any value other than `true`/`false` fails startup |
-| `OPENSEARCH_AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | Region to sign for; signing fails startup without one                      |
+| Variable                | Default                            | Description                                                                                  |
+| ----------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `OPENSEARCH_AWS_SIGV4`  | `false`                            | `true` to sign requests; any value other than `true`/`false`, including blank, fails startup |
+| `OPENSEARCH_AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | Region to sign for; signing fails startup without one                                        |
 
 ## Public Search Endpoint
 

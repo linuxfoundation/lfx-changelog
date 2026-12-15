@@ -17,13 +17,14 @@ export interface OpenSearchSigningConfig {
 }
 
 /**
- * Reads OPENSEARCH_AWS_SIGV4 and OPENSEARCH_AWS_REGION. Throws on anything but
- * an unset, "true" or "false" flag, and on a missing region when signing is on,
- * so a misconfigured deploy fails at startup instead of sending unsigned requests.
+ * Reads OPENSEARCH_AWS_SIGV4 and OPENSEARCH_AWS_REGION. Signing is off only when
+ * the flag is absent or "false"; any other value, including a blank one, throws,
+ * as does a missing region when signing is on, so a misconfigured deploy fails
+ * at startup instead of sending unsigned requests.
  */
 export function readOpenSearchSigningConfig(env: NodeJS.ProcessEnv = process.env): OpenSearchSigningConfig {
   const raw = env['OPENSEARCH_AWS_SIGV4']?.trim().toLowerCase();
-  if (raw !== undefined && raw !== '' && raw !== 'true' && raw !== 'false') {
+  if (raw !== undefined && raw !== 'true' && raw !== 'false') {
     throw new Error(`Invalid OPENSEARCH_AWS_SIGV4 value "${env['OPENSEARCH_AWS_SIGV4']}": expected "true" or "false"`);
   }
 
