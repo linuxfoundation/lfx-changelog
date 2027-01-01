@@ -3,7 +3,7 @@
 
 # LFX Changelog App
 
-Angular 20 SSR application with an Express 5 backend. This is the main workspace in the [lfx-changelog](../../README.md) monorepo.
+Angular 21 SSR application with an Express 5 backend. This is the main workspace in the [lfx-changelog](../../README.md) monorepo.
 
 ## Development
 
