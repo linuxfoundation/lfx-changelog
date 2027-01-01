@@ -43,7 +43,7 @@ A centralized changelog platform for [LFX](https://lfx.linuxfoundation.org/) pro
 | Layer       | Technology                                            |
 | ----------- | ----------------------------------------------------- |
 | Monorepo    | Turborepo + Yarn 4 workspaces                         |
-| Frontend    | Angular 20 (standalone components, signals, zoneless) |
+| Frontend    | Angular 21 (standalone components, signals, zoneless) |
 | Backend     | Express 5 (via Angular SSR server)                    |
 | Database    | PostgreSQL 16                                         |
 | ORM         | Prisma 7 with driver adapter                          |
@@ -175,7 +175,7 @@ The server supports two ways to configure the database connection: a single `DAT
 
 ```text
 lfx-changelog/
-├── apps/lfx-changelog/           # Angular 20 SSR application
+├── apps/lfx-changelog/           # Angular 21 SSR application
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── layouts/           # Public and admin layout shells

@@ -13,7 +13,7 @@ paths:
 - **Services and pipes are flat files** — e.g. `shared/services/auth.service.ts`, `shared/pipes/date-format.pipe.ts` (no subdirectory per file)
 - File naming: 2016 convention (`button.component.ts`, `button.component.html`, `button.component.css`)
 - Prefix: `lfx`
-- Use Angular 20 patterns: standalone components, signal-based inputs/outputs (`input()`, `output()`, `model()`), `computed()`, zoneless
+- Use Angular 21 patterns: standalone components, signal-based inputs/outputs (`input()`, `output()`, `model()`), `computed()`, zoneless
 
 ## Forms — ALWAYS Use ReactiveFormsModule (CRITICAL)
 
